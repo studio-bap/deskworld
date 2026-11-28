@@ -1,5 +1,5 @@
-
-import * as THREE from './three.module.js';
+// 라이브러리 따로 작성 안 해도 ㄱㄴ하니까 three.module.js에 추가하지 말아라 내 자신아 진짜 기억상실증
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
 console.log(THREE);
 console.log(THREE.Scene);
