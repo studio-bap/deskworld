@@ -1,9 +1,6 @@
 
 import * as THREE from './three.module.js';
 
-// ==========================================
-// 1. 기본 설정
-// ==========================================
 console.log(THREE);
 console.log(THREE.Scene);
 const scene = new THREE.Scene();
@@ -32,9 +29,6 @@ renderer.toneMappingExposure = 1.2;
 
 document.getElementById('game').appendChild(renderer.domElement);
 
-// ==========================================
-// 2. 조명
-// ==========================================
 
 const ambientLight = new THREE.HemisphereLight(
     0xffffff,
@@ -48,7 +42,7 @@ const sunlight = new THREE.DirectionalLight(
     0xffe2b5,
     3
 );
-
+//조명이랑 밝기 등등 sunlight
 sunlight.position.set(-8, 15, 6);
 sunlight.castShadow = true;
 
@@ -60,9 +54,7 @@ sunlight.shadow.camera.bottom = -25;
 
 scene.add(sunlight);
 
-// ==========================================
-// 3. 나무 재질 만들기
-// ==========================================
+//이거 책상 나무 재질 등등, 플레이어 생성도 검토필요
 
 function createWoodTexture() {
     const canvas = document.createElement('canvas');
@@ -111,9 +103,6 @@ const woodMaterial = new THREE.MeshStandardMaterial({
     roughness: 0.82
 });
 
-// ==========================================
-// 4. 책상
-// ==========================================
 
 const desk = new THREE.Mesh(
     new THREE.BoxGeometry(80, 1, 80),
@@ -125,7 +114,6 @@ desk.receiveShadow = true;
 
 scene.add(desk);
 
-// 책상 가장자리
 const edgeMaterial = new THREE.MeshStandardMaterial({
     color: 0x65432b,
     roughness: 0.9
@@ -139,9 +127,7 @@ const edge = new THREE.Mesh(
 edge.position.y = -1.02;
 scene.add(edge);
 
-// ==========================================
-// 5. 플레이어 생성
-// ==========================================
+
 
 const player = new THREE.Group();
 scene.add(player);
@@ -151,7 +137,7 @@ player.position.set(0, 0, 0);
 const body = new THREE.Group();
 player.add(body);
 
-// 연필 몸통
+
 const pencilMaterial = new THREE.MeshStandardMaterial({
     color: 0xf0bd32,
     roughness: 0.38
@@ -167,7 +153,6 @@ pencilBody.castShadow = true;
 
 body.add(pencilBody);
 
-// 연필 끝부분
 const tip = new THREE.Mesh(
     new THREE.ConeGeometry(0.18, 0.55, 12),
     new THREE.MeshStandardMaterial({
@@ -179,7 +164,7 @@ const tip = new THREE.Mesh(
 tip.position.y = 0.075;
 body.add(tip);
 
-// 연필 심
+
 const graphite = new THREE.Mesh(
     new THREE.ConeGeometry(0.035, 0.12, 8),
     new THREE.MeshStandardMaterial({
@@ -190,7 +175,6 @@ const graphite = new THREE.Mesh(
 graphite.position.y = -0.26;
 body.add(graphite);
 
-// 연필 뒷부분
 const eraserTop = new THREE.Mesh(
     new THREE.CylinderGeometry(0.18, 0.18, 0.3, 12),
     new THREE.MeshStandardMaterial({
@@ -202,9 +186,6 @@ const eraserTop = new THREE.Mesh(
 eraserTop.position.y = 2.9;
 body.add(eraserTop);
 
-// ==========================================
-// 6. 팔과 다리
-// ==========================================
 
 const limbMaterial = new THREE.MeshStandardMaterial({
     color: 0x39302b,
@@ -238,17 +219,13 @@ function createLimb(x, y, z, length) {
     return pivot;
 }
 
-// 팔
+
 createLimb(-0.22, 2.05, 0, 0.65);
 createLimb(0.22, 2.05, 0, 0.65);
 
-// 다리
 createLimb(-0.1, 0.55, 0, 0.55);
 createLimb(0.1, 0.55, 0, 0.55);
 
-// ==========================================
-// 7. 카메라
-// ==========================================
 
 let cameraYaw = 0;
 let cameraPitch = 0.45;
@@ -296,9 +273,6 @@ renderer.domElement.addEventListener('wheel', e => {
     );
 });
 
-// ==========================================
-// 8. 입력 처리
-// ==========================================
 
 const keys = {};
 
@@ -324,10 +298,6 @@ window.addEventListener('blur', () => {
 
     rightMouse = false;
 });
-
-// ==========================================
-// 9. 이동 및 점프
-// ==========================================
 
 let velocityY = 0;
 let grounded = true;
@@ -444,9 +414,7 @@ function updateMovement(delta) {
     );
 }
 
-// ==========================================
-// 10. 구르기 시스템
-// ==========================================
+//여기 검토 필요
 
 let isRolling = false;
 let rollAngle = 0;
@@ -525,9 +493,7 @@ window.addEventListener('keyup', e => {
     }
 });
 
-// ==========================================
-// 11. 상호작용
-// ==========================================
+
 
 const raycaster = new THREE.Raycaster();
 
@@ -552,9 +518,7 @@ window.addEventListener('mousedown', e => {
     }
 });
 
-// ==========================================
-// 12. 카메라 업데이트
-// ==========================================
+
 
 function updateCamera() {
     const target = player.position.clone();
@@ -572,9 +536,7 @@ function updateCamera() {
     camera.lookAt(target);
 }
 
-// ==========================================
-// 13. 게임 루프
-// ==========================================
+
 
 const clock = new THREE.Clock();
 
@@ -596,9 +558,7 @@ function animate() {
 
 animate();
 
-// ==========================================
-// 14. 화면 크기 변경
-// ==========================================
+
 
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
