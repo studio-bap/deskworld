@@ -4,7 +4,8 @@ import * as THREE from './three.module.js';
 // ==========================================
 // 1. 기본 설정
 // ==========================================
-
+console.log(THREE);
+console.log(THREE.Scene);
 const scene = new THREE.Scene();
 
 scene.background = new THREE.Color(0x9da9ae);
