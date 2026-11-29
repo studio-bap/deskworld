@@ -1,10 +1,7 @@
-// 라이브러리 따로 작성 안 해도 ㄱㄴ하니까 three.module.js에 추가하지 말아라 내 자신아 진짜 기억상실증
+// 쓰리모듈 라이브러리 불러오기, 파일 없어도 되니까 이따가 지우기
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
-console.log(THREE);
-console.log(THREE.Scene);
 const scene = new THREE.Scene();
-
 scene.background = new THREE.Color(0x9da9ae);
 scene.fog = new THREE.Fog(0x9da9ae, 25, 100);
 
@@ -29,36 +26,29 @@ renderer.toneMappingExposure = 1.2;
 
 document.getElementById('game').appendChild(renderer.domElement);
 
-
 const ambientLight = new THREE.HemisphereLight(
     0xffffff,
     0x66503b,
     2
 );
-
 scene.add(ambientLight);
 
 const sunlight = new THREE.DirectionalLight(
     0xffe2b5,
     3
 );
-//조명이랑 밝기 등등 sunlight
+
 sunlight.position.set(-8, 15, 6);
 sunlight.castShadow = true;
-
 sunlight.shadow.mapSize.set(2048, 2048);
 sunlight.shadow.camera.left = -25;
 sunlight.shadow.camera.right = 25;
 sunlight.shadow.camera.top = 25;
 sunlight.shadow.camera.bottom = -25;
-
 scene.add(sunlight);
-
-//이거 책상 나무 재질 등등, 플레이어 생성도 검토필요
 
 function createWoodTexture() {
     const canvas = document.createElement('canvas');
-
     canvas.width = 1024;
     canvas.height = 1024;
 
@@ -72,24 +62,21 @@ function createWoodTexture() {
 
         ctx.beginPath();
         ctx.moveTo(0, y);
-
         ctx.bezierCurveTo(
             300, y + Math.random() * 15,
             700, y - Math.random() * 15,
             1024, y + Math.random() * 10
         );
 
-        ctx.strokeStyle =
-            Math.random() > 0.5
-                ? 'rgba(45,25,12,0.12)'
-                : 'rgba(255,220,170,0.10)';
+        ctx.strokeStyle = Math.random() > 0.5
+            ? 'rgba(45,25,12,0.12)'
+            : 'rgba(255,220,170,0.10)';
 
         ctx.lineWidth = Math.random() * 2 + 0.3;
         ctx.stroke();
     }
 
     const texture = new THREE.CanvasTexture(canvas);
-
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     texture.repeat.set(5, 5);
@@ -98,94 +85,140 @@ function createWoodTexture() {
     return texture;
 }
 
-const woodMaterial = new THREE.MeshStandardMaterial({
-    map: createWoodTexture(),
-    roughness: 0.82
-});
-
-
 const desk = new THREE.Mesh(
     new THREE.BoxGeometry(80, 1, 80),
-    woodMaterial
+    new THREE.MeshStandardMaterial({
+        map: createWoodTexture(),
+        roughness: 0.82
+    })
 );
 
 desk.position.y = -0.5;
 desk.receiveShadow = true;
-
 scene.add(desk);
-
-const edgeMaterial = new THREE.MeshStandardMaterial({
-    color: 0x65432b,
-    roughness: 0.9
-});
 
 const edge = new THREE.Mesh(
     new THREE.BoxGeometry(80, 0.15, 80),
-    edgeMaterial
+    new THREE.MeshStandardMaterial({
+        color: 0x65432b,
+        roughness: 0.9
+    })
 );
 
 edge.position.y = -1.02;
 scene.add(edge);
 
-
-
 const player = new THREE.Group();
 scene.add(player);
 
-player.position.set(0, 0, 0);
-
 const body = new THREE.Group();
+body.position.y = 1.65;
 player.add(body);
 
+const pencilModel = new THREE.Group();
+pencilModel.position.y = -1.65;
+body.add(pencilModel);
 
 const pencilMaterial = new THREE.MeshStandardMaterial({
     color: 0xf0bd32,
     roughness: 0.38
 });
 
+const woodMaterial = new THREE.MeshStandardMaterial({
+    color: 0xd5a16d,
+    roughness: 0.9
+});
+
+const graphiteMaterial = new THREE.MeshStandardMaterial({
+    color: 0x292929
+});
+
+const eraserMaterial = new THREE.MeshStandardMaterial({
+    color: 0xe78a91,
+    roughness: 0.65
+});
+
 const pencilBody = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.18, 0.18, 2.4, 12),
+    new THREE.CylinderGeometry(0.18, 0.18, 2.4, 16),
     pencilMaterial
 );
 
 pencilBody.position.y = 1.55;
 pencilBody.castShadow = true;
-
-body.add(pencilBody);
+pencilBody.receiveShadow = true;
+pencilModel.add(pencilBody);
 
 const tip = new THREE.Mesh(
-    new THREE.ConeGeometry(0.18, 0.55, 12),
-    new THREE.MeshStandardMaterial({
-        color: 0xd5a16d,
-        roughness: 0.9
-    })
+    new THREE.ConeGeometry(0.18, 0.55, 16),
+    woodMaterial
 );
 
-tip.position.y = 0.075;
-body.add(tip);
-
+tip.position.y = 3.025;
+tip.castShadow = true;
+pencilModel.add(tip);
 
 const graphite = new THREE.Mesh(
-    new THREE.ConeGeometry(0.035, 0.12, 8),
-    new THREE.MeshStandardMaterial({
-        color: 0x292929
-    })
+    new THREE.ConeGeometry(0.035, 0.12, 10),
+    graphiteMaterial
 );
 
-graphite.position.y = -0.26;
-body.add(graphite);
+graphite.position.y = 3.36;
+pencilModel.add(graphite);
 
 const eraserTop = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.18, 0.18, 0.3, 12),
+    new THREE.CylinderGeometry(0.18, 0.18, 0.3, 16),
+    eraserMaterial
+);
+
+eraserTop.position.y = 0.15;
+pencilModel.add(eraserTop);
+
+const eyeWhite = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.3
+});
+
+const eyeBlack = new THREE.MeshStandardMaterial({
+    color: 0x171717,
+    roughness: 0.25
+});
+
+const eyes = [];
+
+for (const x of [-0.075, 0.075]) {
+    const eye = new THREE.Mesh(
+        new THREE.SphereGeometry(0.052, 16, 16),
+        eyeWhite
+    );
+
+    eye.position.set(x, 2.32, 0.168);
+    pencilModel.add(eye);
+
+    const pupil = new THREE.Mesh(
+        new THREE.SphereGeometry(0.027, 12, 12),
+        eyeBlack
+    );
+
+    pupil.position.set(x, 2.32, 0.211);
+    pencilModel.add(pupil);
+
+    eyes.push({ eye, pupil });
+}
+
+const mouthCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.045, 2.21, 0.174),
+    new THREE.Vector3(0, 2.185, 0.19),
+    new THREE.Vector3(0.045, 2.21, 0.174)
+]);
+
+const mouth = new THREE.Mesh(
+    new THREE.TubeGeometry(mouthCurve, 12, 0.009, 6, false),
     new THREE.MeshStandardMaterial({
-        color: 0xe78a91,
-        roughness: 0.65
+        color: 0x49352a
     })
 );
 
-eraserTop.position.y = 2.9;
-body.add(eraserTop);
-
+pencilModel.add(mouth);
 
 const limbMaterial = new THREE.MeshStandardMaterial({
     color: 0x39302b,
@@ -196,41 +229,58 @@ const limbs = [];
 
 function createLimb(x, y, z, length) {
     const pivot = new THREE.Group();
-
-    pivot.position.set(x, y, z);
+    pivot.position.set(x, y - 1.65, z);
 
     const mesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.055, 0.055, length, 8),
+        new THREE.CylinderGeometry(
+            0.045,
+            0.055,
+            length,
+            10
+        ),
         limbMaterial
     );
 
     mesh.position.y = -length / 2;
     mesh.castShadow = true;
-
     pivot.add(mesh);
-    body.add(pivot);
+
+    const joint = new THREE.Mesh(
+        new THREE.SphereGeometry(0.065, 10, 10),
+        limbMaterial
+    );
+
+    joint.position.y = -length;
+    pivot.add(joint);
+
+    const foot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 10, 10),
+        limbMaterial
+    );
+
+    foot.scale.set(1, 0.65, 1.25);
+    foot.position.set(0, -length, 0.025);
+    pivot.add(foot);
+
+    pencilModel.add(pivot);
 
     limbs.push({
         pivot,
-        mesh,
-        originalY: y
+        originalY: y - 1.65,
+        isArm: y > 1
     });
 
     return pivot;
 }
 
-
 createLimb(-0.22, 2.05, 0, 0.65);
 createLimb(0.22, 2.05, 0, 0.65);
-
 createLimb(-0.1, 0.55, 0, 0.55);
 createLimb(0.1, 0.55, 0, 0.55);
-
 
 let cameraYaw = 0;
 let cameraPitch = 0.45;
 let cameraDistance = 8;
-
 let rightMouse = false;
 
 renderer.domElement.addEventListener('contextmenu', e => {
@@ -238,22 +288,17 @@ renderer.domElement.addEventListener('contextmenu', e => {
 });
 
 renderer.domElement.addEventListener('mousedown', e => {
-    if (e.button === 2) {
-        rightMouse = true;
-    }
+    if (e.button === 2) rightMouse = true;
 });
 
 window.addEventListener('mouseup', e => {
-    if (e.button === 2) {
-        rightMouse = false;
-    }
+    if (e.button === 2) rightMouse = false;
 });
 
 window.addEventListener('mousemove', e => {
     if (!rightMouse) return;
 
     cameraYaw -= e.movementX * 0.005;
-
     cameraPitch -= e.movementY * 0.005;
 
     cameraPitch = THREE.MathUtils.clamp(
@@ -272,7 +317,6 @@ renderer.domElement.addEventListener('wheel', e => {
         15
     );
 });
-
 
 const keys = {};
 
@@ -306,6 +350,10 @@ const gravity = 18;
 const jumpPower = 7;
 
 let walkingTime = 0;
+let isRolling = false;
+let rollAngle = 0;
+let rollSpeed = 9;
+let limbProgress = 0;
 
 function updateMovement(delta) {
     if (isRolling) {
@@ -355,33 +403,54 @@ function updateMovement(delta) {
 
         walkingTime += delta * speed * 2;
 
-        body.position.y = Math.abs(
-            Math.sin(walkingTime)
-        ) * 0.055;
+        const swing = Math.sin(walkingTime);
 
-        limbs[2].pivot.rotation.x =
-            Math.sin(walkingTime) * 0.7;
+        body.position.y = 1.65 + Math.abs(swing) * 0.07;
 
-        limbs[3].pivot.rotation.x =
-            -Math.sin(walkingTime) * 0.7;
+        body.rotation.z = Math.sin(walkingTime) * 0.045;
+        body.rotation.x = Math.cos(walkingTime * 2) * 0.025;
 
-        limbs[0].pivot.rotation.x =
-            -Math.sin(walkingTime) * 0.35;
+        limbs[2].pivot.rotation.x = swing * 0.65;
+        limbs[3].pivot.rotation.x = -swing * 0.65;
 
-        limbs[1].pivot.rotation.x =
-            Math.sin(walkingTime) * 0.35;
+        limbs[2].pivot.rotation.z = Math.cos(walkingTime) * 0.12;
+        limbs[3].pivot.rotation.z = -Math.cos(walkingTime) * 0.12;
+
+        limbs[0].pivot.rotation.x = -swing * 0.45;
+        limbs[1].pivot.rotation.x = swing * 0.45;
+
+        limbs[0].pivot.rotation.z = -Math.cos(walkingTime) * 0.08;
+        limbs[1].pivot.rotation.z = Math.cos(walkingTime) * 0.08;
     } else {
         body.position.y = THREE.MathUtils.lerp(
             body.position.y,
+            1.65,
+            delta * 8
+        );
+
+        body.rotation.x = THREE.MathUtils.lerp(
+            body.rotation.x,
             0,
-            delta * 10
+            delta * 8
+        );
+
+        body.rotation.z = THREE.MathUtils.lerp(
+            body.rotation.z,
+            0,
+            delta * 8
         );
 
         limbs.forEach(limb => {
             limb.pivot.rotation.x = THREE.MathUtils.lerp(
                 limb.pivot.rotation.x,
                 0,
-                delta * 10
+                delta * 8
+            );
+
+            limb.pivot.rotation.z = THREE.MathUtils.lerp(
+                limb.pivot.rotation.z,
+                0,
+                delta * 8
             );
         });
     }
@@ -392,7 +461,6 @@ function updateMovement(delta) {
     }
 
     velocityY -= gravity * delta;
-
     player.position.y += velocityY * delta;
 
     if (player.position.y <= 0) {
@@ -414,28 +482,19 @@ function updateMovement(delta) {
     );
 }
 
-//여기 검토 필요
-
-let isRolling = false;
-let rollAngle = 0;
-let rollSpeed = 9;
-
-let limbProgress = 0;
-
 function updateRollingMovement(delta) {
-    const forward = new THREE.Vector3(
-        -Math.sin(player.rotation.y),
+    const backward = new THREE.Vector3(
+        Math.sin(player.rotation.y),
         0,
-        -Math.cos(player.rotation.y)
+        Math.cos(player.rotation.y)
     );
 
     player.position.addScaledVector(
-        forward,
+        backward,
         5 * delta
     );
 
     rollAngle += rollSpeed * delta;
-
     body.rotation.x = rollAngle;
 
     player.position.x = THREE.MathUtils.clamp(
@@ -461,14 +520,14 @@ function updateRolling(delta) {
     );
 
     limbs.forEach(limb => {
-        const scale = 1 - limbProgress;
+        const scale = 1 - limbProgress * 0.85;
 
         limb.pivot.scale.setScalar(
-            Math.max(0.001, scale)
+            Math.max(0.15, scale)
         );
 
         limb.pivot.position.y =
-            limb.originalY - limbProgress * 0.3;
+            limb.originalY - limbProgress * 0.2;
     });
 
     if (!isRolling) {
@@ -483,7 +542,7 @@ function updateRolling(delta) {
 window.addEventListener('keydown', e => {
     if (e.code === 'KeyR' && !isRolling) {
         isRolling = true;
-        rollAngle = 0;
+        rollAngle = body.rotation.x;
     }
 });
 
@@ -493,13 +552,10 @@ window.addEventListener('keyup', e => {
     }
 });
 
-
-
 const raycaster = new THREE.Raycaster();
-
 const mouse = new THREE.Vector2();
 
-window.addEventListener('mousedown', e => {
+renderer.domElement.addEventListener('mousedown', e => {
     if (e.button !== 0) return;
 
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -513,16 +569,17 @@ window.addEventListener('mousedown', e => {
     );
 
     if (hits.length > 0) {
-        document.getElementById('status').textContent =
-            '발견: ' + hits[0].object.name || '물체 발견';
+        const status = document.getElementById('status');
+
+        if (status) {
+            status.textContent =
+                '발견: ' + (hits[0].object.name || '물체 발견');
+        }
     }
 });
 
-
-
 function updateCamera() {
     const target = player.position.clone();
-
     target.y += 1.2;
 
     const horizontal = Math.cos(cameraPitch) * cameraDistance;
@@ -536,8 +593,6 @@ function updateCamera() {
     camera.lookAt(target);
 }
 
-
-
 const clock = new THREE.Clock();
 
 function animate() {
@@ -549,16 +604,20 @@ function animate() {
     updateRolling(delta);
     updateCamera();
 
-    document.getElementById('status').textContent =
-        isRolling ? '구르는 중...' :
-        grounded ? '탐험 중' : '공중';
+    const status = document.getElementById('status');
+
+    if (status) {
+        status.textContent = isRolling
+            ? '구르는 중...'
+            : grounded
+                ? '탐험 중'
+                : '공중';
+    }
 
     renderer.render(scene, camera);
 }
 
 animate();
-
-
 
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
