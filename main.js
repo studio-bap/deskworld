@@ -273,10 +273,10 @@ function createLimb(x, y, z, length) {
     return pivot;
 }
 
-createLimb(-0.22, 2.05, 0, 0.65);
-createLimb(0.22, 2.05, 0, 0.65);
-createLimb(-0.1, 0.55, 0, 0.55);
-createLimb(0.1, 0.55, 0, 0.55);
+createLimb(-0.22, 2.35, 0, 0.55);
+createLimb(0.22, 2.35, 0, 0.55);
+createLimb(-0.1, 0.6, 0, 0.5);
+createLimb(0.1, 0.6, 0, 0.5);
 
 let cameraYaw = 0;
 let cameraPitch = 0.45;
